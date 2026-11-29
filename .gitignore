@@ -1,0 +1,17 @@
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
+.vscode/
+.idea/
+*.swp
+
+# Dependencies & Logs
+node_modules/
+npm-debug.log*
+
+# Internal coursework folders (never publish to GitHub)
+socage/
+.socage/
+tasks/
+instructions.md

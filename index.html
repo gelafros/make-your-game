@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="./static/style.css" />
+  <script type="module" src="./src/main.js"></script>
+  <title>BomberMan</title>
+</head>
+
+<body>
+  <!-- FPS Counter -->
+  <div id="fps">FPS: --</div>
+
+  <!-- Main Viewport Layout: HUD Sidebar on Left, Gameboard on Right -->
+  <main class="app-layout">
+    <!-- Left Sidebar: Title, HUD Stats & Controls Legend -->
+    <aside class="sidebar">
+      <section id="title">
+        <h1>Bomberman</h1>
+        <div id="stats">
+          <div id="level" class="stat-item"></div>
+          <div id="lives" class="stat-item"></div>
+          <div id="score" class="stat-item"></div>
+          <div id="time" class="stat-item"></div>
+        </div>
+      </section>
+
+      <section class="legend" aria-label="Game controls">
+        <h3>Controls</h3>
+
+        <div class="legend-row">
+          <span class="legend-action">Move</span>
+          <span class="legend-keys">↑ ↓ ← → / W A S D</span>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-action">Place bomb</span>
+          <span class="legend-keys">Space</span>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-action">Pause / Resume</span>
+          <span class="legend-keys">Esc</span>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-action">Restart</span>
+          <span class="legend-keys">R</span>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Gameboard -->
+    <div class="wrapper">
+      <div id="game"></div>
+      <div id="gameover" class="hidden">Game Over</div>
+      <p id="pressR" class="hidden">Press R to restart</p>
+    </div>
+  </main>
+</body>
+
+</html>

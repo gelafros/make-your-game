@@ -1,0 +1,169 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import {
+    TILE_SIZE,
+    GRID_WIDTH,
+    GRID_HEIGHT,
+    BOMB_TIMER,
+    BLAST_DURATION,
+    MAX_BOMBS,
+    BARREL_COST,
+} from "../src/config.js";
+import { loadLevel } from "../src/load_level.js";
+import { isMapConnected, levelCreator } from "../levels/level1.js";
+import { isSolidAtPixel, collidesWithMap } from "../src/collision.js";
+import { placeBomb, updateBombsAndExplosions } from "../src/bomb.js";
+
+function createMockTiles(rows, cols) {
+    return Array.from({ length: rows }, () =>
+        Array.from({ length: cols }, () => {
+            const classes = new Set();
+            return {
+                classList: {
+                    add: (...names) => names.forEach((n) => classes.add(n)),
+                    remove: (...names) => names.forEach((n) => classes.delete(n)),
+                    replace: (oldClass, newClass) => {
+                        classes.delete(oldClass);
+                        classes.add(newClass);
+                    },
+                    contains: (name) => classes.has(name),
+                },
+            };
+        })
+    );
+}
+
+test("loadLevel parses string rows into a mutable 2D character grid", () => {
+    const raw = ["///", "/$/", "///"];
+    const grid = loadLevel(raw);
+    assert.equal(grid.length, 3);
+    assert.deepEqual(grid[1], ["/", "$", "/"]);
+    grid[1][1] = ".";
+    assert.equal(raw[1], "/$/", "Original level strings must remain immutable");
+});
+
+test("isMapConnected validates connected and disconnected maps via BFS", () => {
+    const connected = [
+        "/////",
+        "/$..#",
+        "/.!./",
+        "/////",
+    ];
+    assert.equal(isMapConnected(connected), true);
+
+    const disconnected = [
+        "/////",
+        "/$.//",
+        "///./",
+        "/////",
+    ];
+    assert.equal(isMapConnected(disconnected), false);
+});
+
+test("levelCreator generates valid, BFS-connected 15x13 levels with required entities", () => {
+    for (let i = 0; i < 10; i++) {
+        const enemyCount = 4;
+        const level = levelCreator(enemyCount);
+
+        assert.equal(level.length, GRID_HEIGHT);
+        for (const row of level) {
+            assert.equal(row.length, GRID_WIDTH);
+        }
+
+        // Player spawn at (1, 1) with safe L-shaped starting clearance
+        assert.equal(level[1][1], "$");
+        assert.equal(level[1][2], ".");
+        assert.equal(level[2][1], ".");
+
+        // Exactly 1 hidden exit ("#") and expected number of enemies ("@")
+        const flat = level.join("");
+        const exitCount = [...flat].filter((c) => c === "#").length;
+        const spawnedEnemies = [...flat].filter((c) => c === "@").length;
+        assert.equal(exitCount, 1);
+        assert.equal(spawnedEnemies, enemyCount);
+        assert.equal(isMapConnected(level), true);
+    }
+});
+
+test("collision detection handles walls, barrels, bounds, and bomb walk-off grace", () => {
+    const grid = loadLevel([
+        "/////",
+        "/$.!/",
+        "/.B#/",
+        "/////",
+    ]);
+
+    // Out-of-bounds is solid
+    assert.equal(isSolidAtPixel(grid, -5, -5), true);
+
+    // Wall ("/"), barrel ("!"), and hidden exit barrel ("#") are solid
+    assert.equal(isSolidAtPixel(grid, 0, 0), true);
+    assert.equal(isSolidAtPixel(grid, 3 * TILE_SIZE + 10, 1 * TILE_SIZE + 10), true);
+    assert.equal(isSolidAtPixel(grid, 3 * TILE_SIZE + 10, 2 * TILE_SIZE + 10), true);
+
+    // Empty floor (".") and spawn ("$") are walkable
+    assert.equal(isSolidAtPixel(grid, 1 * TILE_SIZE + 10, 1 * TILE_SIZE + 10), false);
+    assert.equal(isSolidAtPixel(grid, 2 * TILE_SIZE + 10, 1 * TILE_SIZE + 10), false);
+
+    // Bomb ("B") at (row 2, col 2) is solid from outside, but walkable if entity is already overlapping it
+    const bombPx = 2 * TILE_SIZE;
+    const bombPy = 2 * TILE_SIZE;
+    assert.equal(isSolidAtPixel(grid, bombPx + 10, bombPy + 10), true);
+    assert.equal(isSolidAtPixel(grid, bombPx + 10, bombPy + 10, bombPx, bombPy), false);
+
+    // Bounding-box check via collidesWithMap
+    assert.equal(collidesWithMap(grid, 1 * TILE_SIZE, 1 * TILE_SIZE), false);
+    assert.equal(collidesWithMap(grid, 0, 0), true);
+});
+
+test("bomb placement, detonation, barrel destruction, exit reveal, and chain reactions", () => {
+    const grid = loadLevel([
+        "///////",
+        "/$.!..#",
+        "/...../",
+        "///////",
+    ]);
+    // Place hidden exit at (1, 3) next to barrel at (1, 2)
+    grid[1][2] = "!";
+    grid[2][1] = "#";
+
+    const tiles = createMockTiles(grid.length, grid[0].length);
+    const bombs = [];
+    const explosions = [];
+    const player = { x: 1 * TILE_SIZE, y: 1 * TILE_SIZE };
+
+    // Place first bomb at (1, 1)
+    placeBomb(bombs, player, grid, tiles);
+    assert.equal(bombs.length, 1);
+    assert.equal(grid[1][1], "B");
+    assert.equal(tiles[1][1].classList.contains("bomb"), true);
+
+    // Duplicate bomb on same cell is ignored
+    placeBomb(bombs, player, grid, tiles);
+    assert.equal(bombs.length, 1);
+
+    // Advance time to detonate bomb (destroys barrel at (1,2) and reveals exit at (2,1))
+    let score = 0;
+    score = updateBombsAndExplosions(bombs, explosions, grid, tiles, BOMB_TIMER - 0.1, score);
+    assert.equal(bombs.length, 1, "Bomb should still be ticking before BOMB_TIMER");
+
+    score = updateBombsAndExplosions(bombs, explosions, grid, tiles, 0.2, score);
+    assert.equal(bombs.length, 0);
+    assert.equal(grid[1][2], ".");
+    assert.equal(grid[2][1], "E");
+    assert.equal(score, BARREL_COST);
+    assert.equal(explosions.length > 0, true);
+
+    // Advance time to clear explosion flames
+    updateBombsAndExplosions(bombs, explosions, grid, tiles, BLAST_DURATION + 0.1, score);
+    assert.equal(explosions.length, 0);
+
+    // Chain reaction test: bomb at (1, 2) triggers bomb at (1, 3) immediately
+    placeBomb(bombs, { x: 2 * TILE_SIZE, y: 1 * TILE_SIZE }, grid, tiles);
+    placeBomb(bombs, { x: 3 * TILE_SIZE, y: 1 * TILE_SIZE }, grid, tiles);
+    bombs[0].timer = 0.05;
+    bombs[1].timer = MAX_BOMBS; // far from expiring on its own
+    updateBombsAndExplosions(bombs, explosions, grid, tiles, 0.1, score);
+    assert.equal(bombs.length, 0, "Adjacent bomb must chain-detonate in the same update");
+});

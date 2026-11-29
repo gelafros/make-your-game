@@ -1,0 +1,25 @@
+{
+  "name": "make-your-game",
+  "version": "1.0.0",
+  "description": "High-performance 60 FPS Bomberman arcade game built with zero-framework Vanilla JavaScript ES6 Modules, GPU-composited DOM rendering, and BFS-validated procedural map generation.",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gelafros/make-your-game.git"
+  },
+  "keywords": [
+    "bomberman",
+    "javascript",
+    "es6-modules",
+    "dom-game-engine",
+    "60fps",
+    "bfs",
+    "procedural-generation"
+  ],
+  "author": "Georgios Elafros",
+  "license": "MIT"
+}
