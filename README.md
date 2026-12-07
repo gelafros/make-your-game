@@ -36,7 +36,7 @@ In **Bomberman**, the player navigates a procedurally generated `15 × 13` grid 
 - **Recursive Bomb Chain Reactions:** Up to `3` active bombs can be placed at once; any bomb caught in another bomb's cross-shaped blast detonates immediately.
 - **Autonomous Enemy AI:** Enemies patrol corridors, treat walls, barrels, and active bombs as solid obstacles, and dynamically select non-reversing open paths at intersections.
 - **Responsive Viewport Scaling:** Side-by-side left HUD sidebar and right arena automatically scale via CSS transforms to fit any window size without scrollbars or layout overlap.
-- **Resilient State Management:** Full Pause/Resume (`Escape`), instant Restart (`R`), and automatic pause when switching browser tabs (`visibilitychange`).
+- **Resilient State Management:** Full Pause/Resume (`Escape` or clickable **Continue** button), instant Restart (`R` or clickable **Restart** button), player respawn with invincibility shield, and automatic pause when switching browser tabs (`visibilitychange`).
 
 ---
 
@@ -113,7 +113,7 @@ make-your-game/
 ├── LICENSE             # MIT License
 ├── README.md           # Project documentation
 ├── levels/
-│   └── level1.js       # Procedural level generator with BFS connectivity verification
+│   └── levels.js       # Procedural level generator with BFS connectivity verification
 ├── src/
 │   ├── main.js         # Minimal entry point: initializes state and boots the 60 FPS loop
 │   ├── game.js         # Core orchestrator: createGameState(), updateGame(), renderGame()

@@ -1,4 +1,4 @@
-import { levelCreator } from "../levels/level1.js";
+import { levelCreator } from "../levels/levels.js";
 import { loadLevel } from "./load_level.js";
 import {
   drawBoard,
@@ -28,15 +28,9 @@ export function resetGame(gameContainer, state, resetStatus) {
   const previousLives = state.player ? state.player.lives : undefined;
 
   // Progressive difficulty configured via src/config.js constants.
-  const enemyCount = Math.min(
-    MAX_ENEMIES,
-    STARTING_ENEMIES + Math.floor((nextLevel - 1) / LEVELS_PER_EXTRA_ENEMY),
-  );
+  const enemyCount = Math.min(MAX_ENEMIES, STARTING_ENEMIES + Math.floor((nextLevel - 1) / LEVELS_PER_EXTRA_ENEMY),);
   const enemySpeed = ENEMY_SPEED + (nextLevel - 1) * ENEMY_SPEED_INCREMENT;
-  const levelTimer = Math.max(
-    MIN_GAME_TIMER,
-    GAME_TIMER - (nextLevel - 1) * TIMER_DECREMENT_PER_LEVEL,
-  );
+  const levelTimer = Math.max(MIN_GAME_TIMER, GAME_TIMER - (nextLevel - 1) * TIMER_DECREMENT_PER_LEVEL,);
 
   // Clear previous level's tile and entity DOM nodes.
   gameContainer.replaceChildren();
@@ -46,17 +40,16 @@ export function resetGame(gameContainer, state, resetStatus) {
   const newTiles = drawBoard(newGrid, gameContainer);
   const playerElement = createPlayerElement(gameContainer);
   const newPlayer = createPlayer(newGrid, playerElement);
-  const newEnemies = createEnemies(
-    newGrid,
-    () => createEnemyElement(gameContainer),
-    enemySpeed,
-  );
+  const newEnemies = createEnemies(newGrid, () => createEnemyElement(gameContainer), enemySpeed);
 
-  // Grant +1 bonus life and spawn invincibility shield when advancing to the next level.
+  // Grant +1 bonus life when advancing to the next level.
   if (resetStatus === 1) {
     newPlayer.lives = previousLives + 1;
-    newPlayer.shieldFromDeath = INVINCIBILITY_DURATION;
   }
+
+  // Spawn invincibility shield in every Reset
+  newPlayer.shieldFromDeath = INVINCIBILITY_DURATION
+
 
   // Replace state references with the newly created level entities.
   state.grid = newGrid;

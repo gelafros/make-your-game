@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="./static/style.css" />
+  <link rel="stylesheet" href="./static/style.css?v=2" />
   <script type="module" src="./src/main.js"></script>
   <title>BomberMan</title>
 </head>
@@ -19,12 +19,6 @@
     <aside class="sidebar">
       <section id="title">
         <h1>Bomberman</h1>
-        <div id="stats">
-          <div id="level" class="stat-item"></div>
-          <div id="lives" class="stat-item"></div>
-          <div id="score" class="stat-item"></div>
-          <div id="time" class="stat-item"></div>
-        </div>
       </section>
 
       <section class="legend" aria-label="Game controls">
@@ -50,14 +44,47 @@
           <span class="legend-keys">R</span>
         </div>
       </section>
+
+      <section class="legend">
+        <h3>Points</h3>
+        <div>
+          <span>Exit: 100xp</span>
+        </div>
+        <div>
+          <span>Barrel: 10xp</span>
+        </div>
+        <div>
+          <span>Enemy: 50xp</span>
+        </div>
+        <div>
+          <span>Bomberman: -50xp</span>
+        </div>
+      </section>
     </aside>
 
     <!-- Gameboard -->
-    <div class="wrapper">
-      <div id="game"></div>
-      <div id="gameover" class="hidden">Game Over</div>
-      <p id="pressR" class="hidden">Press R to restart</p>
+    <div class="board-container">
+      <div id="headLevel" class="headLevel">Level</div>
+
+      <div id="stats">
+        <div id="lives" class="stat-item"></div>
+        <div id="score" class="stat-item"></div>
+        <div id="time" class="stat-item"></div>
+      </div>
+
+      <div class="wrapper">
+        <div id="game"></div>
+        <div id="gameover" class="hidden">
+          <div id="overlay-title">Game Over</div>
+          <div class="overlay-actions">
+            <button id="continue-btn" class="overlay-btn hidden" type="button">Continue</button>
+            <button id="restart-btn" class="overlay-btn" type="button">Restart</button>
+          </div>
+          <p id="pressR" class="hidden">Press R to restart</p>
+        </div>
+      </div>
     </div>
+
   </main>
 </body>
 

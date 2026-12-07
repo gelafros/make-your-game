@@ -55,3 +55,8 @@ export function wasKeyJustPressed(code) {
     }
     return false;
 }
+
+// Clears any unconsumed one-shot key presses at the end of a frame.
+export function clearJustPressed() {
+    justPressedKeys.clear();
+}

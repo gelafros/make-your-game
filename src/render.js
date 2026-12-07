@@ -25,6 +25,7 @@ export function drawBoard(grid, container) {
         for (let x = 0; x < grid[y].length; x++) {
             const tile = document.createElement("div");
             tile.classList.add("tile", TILE_CLASS[grid[y][x]]);
+
             tileRow.push(tile);
             fragment.appendChild(tile);
         }

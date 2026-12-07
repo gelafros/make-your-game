@@ -4,7 +4,7 @@ export const PLAYER_SPEED = 150; // Player movement speed in pixels per second
 export const ENEMY_SPEED = 100; // Base enemy movement speed in pixels per second
 export const GRID_WIDTH = 15; // Number of columns in generated levels
 export const GRID_HEIGHT = 13; // Number of rows in generated levels
-export const HITBOX_PADDING = 1; // Pixel inset so entities turn smoothly into corridors
+export const HITBOX_PADDING = 4; // Pixel inset so entities turn smoothly into corridors
 
 // Loop & Viewport Layout
 export const MAX_DELTA_TIME = 0.1; // Maximum frame delta (100ms) to prevent tab-switch jumps

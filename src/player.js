@@ -6,6 +6,7 @@ import {
     INVINCIBILITY_DURATION,
     PLAYER_LIFE_COST,
     EXIT_BONUS,
+    BLAST_DURATION,
 } from "./config.js";
 import { collidesWithMap } from "./collision.js";
 
@@ -23,6 +24,7 @@ export function createPlayer(grid, el) {
                     lives: STARTING_LIVES,
                     alive: true,
                     el: el,
+                    respawning: false,
                     exit: false,
                 };
             }
@@ -32,7 +34,7 @@ export function createPlayer(grid, el) {
 
 // Updates the player's pixel coordinates based on held arrow keys and delta time,
 // checking horizontal and vertical collisions separately so the player slides along walls.
-export function updatePlayer(player, grid, explosions, dt, score) {
+export function updatePlayer(player, enemies, grid, tiles, explosions, dt, score) {
     if (playerReachedExit(player, grid)) {
         player.exit = true;
         score += EXIT_BONUS;
@@ -42,6 +44,28 @@ export function updatePlayer(player, grid, explosions, dt, score) {
     // Player's shield from explosion countdown (shield starting when player hitByBlast)
     if (player.shieldFromDeath > 0) {
         player.shieldFromDeath -= dt;
+    }
+
+    // Player has been hit
+    if (player.respawning && player.shieldFromDeath > 0)
+        return score;
+
+    // Player finished respawning after time from previous if has passed
+    if (player.respawning) {
+        const col = Math.floor((player.x + TILE_SIZE / 2) / TILE_SIZE);
+        const row = Math.floor((player.y + TILE_SIZE / 2) / TILE_SIZE);
+        tiles[row][col].classList.remove("player-explosion"); // stop explosion
+
+        // Show the explosion first and then triger gameover hud
+        if (player.lives === 0) {
+            player.alive = false;
+            return score;
+        }
+        player.x = 1 * TILE_SIZE;   // set player in start position 1,1
+        player.y = 1 * TILE_SIZE;
+        player.shieldFromDeath = INVINCIBILITY_DURATION;
+        player.respawning = false;
+        player.el.style.display = "";   // show the player element
     }
 
     let nextX = player.x;
@@ -66,30 +90,24 @@ export function updatePlayer(player, grid, explosions, dt, score) {
         player.y = nextY;
     }
 
-    // Check if an explosion hits the player
+    // Check if an explosion or enemy hits the player
     const col = Math.floor((player.x + TILE_SIZE / 2) / TILE_SIZE);
     const row = Math.floor((player.y + TILE_SIZE / 2) / TILE_SIZE);
-
     const hitByBlast = explosions.some(exp => exp.row === row && exp.col === col);
+
+    // Hit by explosion
     if (hitByBlast) {
         if (player.shieldFromDeath <= 0) {
             player.lives -= 1;
             score = Math.max(0, score - PLAYER_LIFE_COST);
-            player.shieldFromDeath = INVINCIBILITY_DURATION;
-        }
-        if (player.lives === 0) {
-            player.alive = false;
+            player.shieldFromDeath = BLAST_DURATION;
+            tiles[row][col].classList.add("player-explosion");
             player.el.style.display = "none";
+            player.respawning = true;
         }
     }
-    return score;
-}
 
-// Check if an Enemy hits the Player
-export function playerDamage(player, enemies, score) {
-    const playerCol = Math.floor((player.x + TILE_SIZE / 2) / TILE_SIZE);
-    const playerRow = Math.floor((player.y + TILE_SIZE / 2) / TILE_SIZE);
-
+    // Hit by enemy
     for (const enemy of enemies) {
         if (!enemy.alive) {
             continue;
@@ -98,15 +116,14 @@ export function playerDamage(player, enemies, score) {
         const enemyCol = Math.floor((enemy.x + TILE_SIZE / 2) / TILE_SIZE);
         const enemyRow = Math.floor((enemy.y + TILE_SIZE / 2) / TILE_SIZE);
 
-        if (playerCol === enemyCol && playerRow === enemyRow) {
+        if (col === enemyCol && row === enemyRow) {
             if (player.shieldFromDeath <= 0) {
                 player.lives -= 1;
                 score = Math.max(0, score - PLAYER_LIFE_COST);
-                player.shieldFromDeath = INVINCIBILITY_DURATION;
-                if (player.lives === 0) {
-                    player.alive = false;
-                    player.el.style.display = "none";
-                }
+                player.shieldFromDeath = BLAST_DURATION;
+                tiles[row][col].classList.add("player-explosion"); // add explosion when player has damage
+                player.el.style.display = "none";   // hide player
+                player.respawning = true;
                 break;
             }
         }

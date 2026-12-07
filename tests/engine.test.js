@@ -11,7 +11,7 @@ import {
     BARREL_COST,
 } from "../src/config.js";
 import { loadLevel } from "../src/load_level.js";
-import { isMapConnected, levelCreator } from "../levels/level1.js";
+import { isMapConnected, levelCreator } from "../levels/levels.js";
 import { isSolidAtPixel, collidesWithMap } from "../src/collision.js";
 import { placeBomb, updateBombsAndExplosions } from "../src/bomb.js";
 

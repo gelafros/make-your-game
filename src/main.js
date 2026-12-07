@@ -6,8 +6,4 @@ import { updateFps } from "./hud.js";
 const state = createGameState();
 
 // Start the 60 FPS requestAnimationFrame loop.
-startLoop(
-  (dt) => updateGame(state, dt),
-  () => renderGame(state),
-  updateFps,
-);
+startLoop((dt) => updateGame(state, dt), () => renderGame(state), updateFps);
