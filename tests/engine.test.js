@@ -9,11 +9,13 @@ import {
     BLAST_DURATION,
     MAX_BOMBS,
     BARREL_COST,
+    ENEMY_LIFE_COST,
 } from "../src/config.js";
 import { loadLevel } from "../src/load_level.js";
 import { isMapConnected, levelCreator } from "../levels/levels.js";
 import { isSolidAtPixel, collidesWithMap } from "../src/collision.js";
 import { placeBomb, updateBombsAndExplosions } from "../src/bomb.js";
+import { createEnemies, updateEnemies } from "../src/enemy.js";
 
 function createMockTiles(rows, cols) {
     return Array.from({ length: rows }, () =>
@@ -166,4 +168,41 @@ test("bomb placement, detonation, barrel destruction, exit reveal, and chain rea
     bombs[1].timer = MAX_BOMBS; // far from expiring on its own
     updateBombsAndExplosions(bombs, explosions, grid, tiles, 0.1, score);
     assert.equal(bombs.length, 0, "Adjacent bomb must chain-detonate in the same update");
+});
+
+test("enemies spawn on '@' markers, patrol open corridors, and die with score bonus on blast", () => {
+    const grid = loadLevel([
+        "///////",
+        "/..@../",
+        "///////",
+    ]);
+    const createMockEl = () => {
+        const classes = new Set();
+        return {
+            classList: {
+                add: (c) => classes.add(c),
+                contains: (c) => classes.has(c),
+            },
+        };
+    };
+
+    const enemies = createEnemies(grid, createMockEl, 100);
+    assert.equal(enemies.length, 1);
+    assert.equal(enemies[0].alive, true);
+    assert.equal(enemies[0].x, 3 * TILE_SIZE);
+    assert.equal(enemies[0].y, 1 * TILE_SIZE);
+
+    // Move along open horizontal corridor without explosions
+    const startX = enemies[0].x;
+    let score = updateEnemies(enemies, grid, [], 0.1, 0);
+    assert.notEqual(enemies[0].x, startX, "Enemy should move along open corridor");
+    assert.equal(score, 0);
+
+    // Trigger an explosion on the enemy's current tile
+    const col = Math.floor((enemies[0].x + TILE_SIZE / 2) / TILE_SIZE);
+    const row = Math.floor((enemies[0].y + TILE_SIZE / 2) / TILE_SIZE);
+    score = updateEnemies(enemies, grid, [{ row, col, timer: 0.5 }], 0.016, score);
+    assert.equal(enemies[0].alive, false);
+    assert.equal(enemies[0].el.classList.contains("dying"), true);
+    assert.equal(score, ENEMY_LIFE_COST);
 });
