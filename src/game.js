@@ -4,7 +4,7 @@ import { wasKeyJustPressed, clearJustPressed } from "./input.js";
 import { placeBomb, updateBombsAndExplosions } from "./bomb.js";
 import { updateEnemies } from "./enemy.js";
 import { resetGame } from "./reset.js";
-import { showOverlay, hideOverlay, renderHUD, initOverlayControls } from "./hud.js";
+import { showOverlay, hideOverlay, renderHUD, initOverlayControls, initMapSelector } from "./hud.js";
 
 // Main game board container in the DOM.
 const gameContainer = document.querySelector("#game");
@@ -30,6 +30,12 @@ export function createGameState() {
       }
     }
   );
+
+  // Wire up sidebar Map 1 / Map 2 / Map 3 / Random selector buttons.
+  initMapSelector((selectedMap) => {
+    resetGame(gameContainer, state, 0, selectedMap);
+    hideOverlay();
+  });
 
   // Automatically pause the game if the user switches tabs or minimizes the window.
   document.addEventListener("visibilitychange", () => {
@@ -57,6 +63,28 @@ export function updateGame(state, dt) {
     if (state.player.exit) {
       state.player.exit = false;
       resetGame(gameContainer, state, 1);
+    }
+
+    // Quick keyboard map switching (1 = Map 1, 2 = Map 2, 3 = Map 3, 4 = Random).
+    if (wasKeyJustPressed("Digit1")) {
+      resetGame(gameContainer, state, 0, 1);
+      hideOverlay();
+      return;
+    }
+    if (wasKeyJustPressed("Digit2")) {
+      resetGame(gameContainer, state, 0, 2);
+      hideOverlay();
+      return;
+    }
+    if (wasKeyJustPressed("Digit3")) {
+      resetGame(gameContainer, state, 0, 3);
+      hideOverlay();
+      return;
+    }
+    if (wasKeyJustPressed("Digit4")) {
+      resetGame(gameContainer, state, 0, "random");
+      hideOverlay();
+      return;
     }
 
     // Toggle Pause menu with Escape while the game is active.

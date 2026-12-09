@@ -1,7 +1,7 @@
 {
   "name": "make-your-game",
   "version": "1.0.0",
-  "description": "High-performance 60 FPS Bomberman arcade game built with zero-framework Vanilla JavaScript ES6 Modules, GPU-composited DOM rendering, and BFS-validated procedural map generation.",
+  "description": "High-performance 60 FPS Bomberman arcade game built with Vanilla JavaScript ES6 Modules, GPU-composited DOM rendering, a single SVG sprite sheet, 3 themed maps, and BFS-validated procedural generation.",
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 8080",
@@ -17,6 +17,8 @@
     "es6-modules",
     "dom-game-engine",
     "60fps",
+    "tilemap",
+    "svg-spritesheet",
     "bfs",
     "procedural-generation"
   ],

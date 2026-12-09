@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
+
 :root {
   --tile-size: 48px;
   --cols: 15;
@@ -18,6 +20,8 @@ body {
   align-items: center;
   background: #1b1b1f;
   padding: 16px;
+  font-family: "Press Start 2P", "Courier New", monospace;
+  line-height: 1.5;
 }
 
 /* Side-by-side layout: HUD Sidebar on Left, Gameboard on Right */
@@ -44,9 +48,17 @@ body {
 
 .headLevel {
   color: white;
-  font: bold 24px sans-serif;
+  font: 700 20px "Press Start 2P", "Courier New", monospace;
   text-align: center;
-  margin-bottom: 10px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  letter-spacing: 1.2px;
+  line-height: 1.4;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.25);
+}
+
+.headLevel.level-flash {
+  animation: level-blink 0.7s ease-in-out 3;
 }
 
 /* --cols and --rows are set from JS, so any level size works. */
@@ -60,34 +72,65 @@ body {
   grid-template-rows: repeat(var(--rows), var(--tile-size));
 }
 
+#game.theme-classic {
+  background: #3a7d44;
+}
+
+#game.theme-fortress {
+  background: #8c6d46;
+}
+
+#game.theme-bunker {
+  background: #334155;
+}
+
 /* Left HUD & Controls Sidebar */
 .sidebar {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
   width: 280px;
   flex-shrink: 0;
-  height: calc(var(--rows) * var(--tile-size));
+  min-height: calc(var(--rows) * var(--tile-size));
   align-self: flex-end;
 }
 
 #title {
-  padding: 18px 20px;
-  border: 2px solid #4a4e57;
-  border-radius: 12px;
-  background: rgba(29, 29, 33, 0.97);
+  position: relative;
+  width: fit-content;
+  margin: 0 auto 10px;
+  padding: 12px 26px;
+  border: 2px solid #3a7d44;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(29, 29, 33, 0.96), rgba(17, 24, 39, 0.96));
   color: #fff;
-  font-family: sans-serif;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  font-family: "Press Start 2P", "Courier New", monospace;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+#title::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid #f2c94c;
+  border-radius: 14px;
+  pointer-events: none;
+  animation: title-glow-opacity 2.2s ease-in-out alternate infinite;
+  will-change: opacity;
 }
 
 #title h1 {
-  margin: 0 0 14px;
-  font-size: 24px;
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+  font-family: "Press Start 2P", "Courier New", monospace;
+  text-transform: uppercase;
   text-align: center;
   color: #f2c94c;
-  letter-spacing: 0.5px;
+  letter-spacing: 1.8px;
+  line-height: 1.35;
+  text-shadow: 0 0 10px rgba(242, 201, 76, 0.45), 0 0 2px rgba(255, 255, 255, 0.5);
 }
 
 #stats {
@@ -108,6 +151,8 @@ body {
   border: 1px solid #3f424d;
   font-size: 16px;
   font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.5px;
   color: #e5e7eb;
 }
 
@@ -116,40 +161,51 @@ body {
   height: var(--tile-size);
 }
 
-.wall {
-  background-image: url("Tileset1/wall-grey.svg");
-  background-size: 200% 200%;
-  background-position: center;
+/* Single combined tileset sprite sheet (11 tiles x 48px) */
+.wall,
+.barrel,
+.exit,
+.bomb,
+.player,
+.moveRight,
+.moveLeft,
+.moveUp,
+.moveDown {
+  background-image: url("tileset.svg");
+  background-size: calc(11 * var(--tile-size)) var(--tile-size);
   background-repeat: no-repeat;
+}
+
+.wall {
+  background-position: 0 0;
   border: 3px outset #6b707c;
 }
 
+#game.theme-fortress .wall {
+  background-position: calc(-1 * var(--tile-size)) 0;
+  border: 3px outset #9b3d2d;
+}
+
+#game.theme-bunker .wall {
+  background-position: calc(-2 * var(--tile-size)) 0;
+  border: 3px outset #64748b;
+}
+
 .barrel {
-  background-image: url("Tileset1/barrel.svg");
-  background-size: 90% 90%;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-position: calc(-3 * var(--tile-size)) 0;
 }
 
 .exit {
-  background: #3a7d44;
-  background-image: url("Tileset1/exit.svg");
-  background-size: 90% 90%;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-position: calc(-4 * var(--tile-size)) 0;
 }
 
 .bomb {
-  background-image: url("Tileset1/bomb.svg");
-  /* background-image: url("Tileset2/bomb.svg"); */
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-position: calc(-5 * var(--tile-size)) 0;
 }
 
 .explosion,
 .player-explosion {
-  background: radial-gradient(circle, #fef08a 25%, #f97316 65%, #dc2626, transparent 85%), #3a7d44;
+  background: radial-gradient(circle, #fef08a 25%, #f97316 65%, #dc2626, transparent 85%);
 }
 
 .player {
@@ -158,12 +214,7 @@ body {
   left: 0;
   width: var(--tile-size);
   height: var(--tile-size);
-  background-image: url("Tileset1/bomberman.svg");
-  /* background-image: url("Tileset2/soldier.svg"); */
-
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-position: calc(-6 * var(--tile-size)) 0;
   border-radius: 50%;
   will-change: transform;
 }
@@ -184,41 +235,23 @@ body {
 
 .enemy.dying {
   animation: enemy-death-flash 1s steps(1, end) forwards;
-  /* background-image: url("Tileset2/explosion-bomb.svg"); */
-
 }
 
-/* Change Enemies background according to their direction */
+/* Change Enemies sprite slice according to their direction */
 .moveRight {
-  background-image: url("Tileset1/bullet-R.svg");
-  /* background-image: url("Tileset2/tank-R.svg"); */
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-position: calc(-7 * var(--tile-size)) 0;
 }
 
 .moveLeft {
-  background-image: url("Tileset1/bullet-L.svg");
-  /* background-image: url("Tileset2/tank-L.svg"); */
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-position: calc(-8 * var(--tile-size)) 0;
 }
 
 .moveUp {
-  background-image: url("Tileset1/bullet-U.svg");
-  /* background-image: url("Tileset2/tank-U.svg"); */
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-position: calc(-9 * var(--tile-size)) 0;
 }
 
 .moveDown {
-  background-image: url("Tileset1/bullet-D.svg");
-  /* background-image: url("Tileset2/tank-D.svg"); */
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-position: calc(-10 * var(--tile-size)) 0;
 }
 
 .legend {
@@ -227,37 +260,119 @@ body {
   border-radius: 12px;
   background: rgba(29, 29, 33, 0.97);
   color: #e5e7eb;
-  font-family: sans-serif;
+  font-family: "Press Start 2P", "Courier New", monospace;
+  font-size: 14px;
+  line-height: 1.8;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
 }
 
 .legend h3 {
   margin: 0 0 12px;
-  font-size: 17px;
+  font-size: 18px;
   text-align: center;
   color: #f2c94c;
+  display: inline-block;
+  transform: scaleY(1.12);
+  transform-origin: center;
 }
 
 .legend-row {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   margin: 8px 0;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.65;
 }
 
 .legend-action {
   color: #e5e7eb;
+  display: inline-block;
+  transform: scaleY(1.12);
+  transform-origin: center;
 }
 
 .legend-keys {
-  padding: 3px 8px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 28px;
+  max-width: 165px;
+  padding: 5px 8px;
   border: 1px solid #6b707c;
   border-radius: 6px;
   background: #1e293b;
   color: #93c5fd;
-  white-space: nowrap;
+  font-family: "Press Start 2P", "Noto Sans Symbols 2", "Segoe UI Symbol", "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.75;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.4px;
+}
+
+.legend > div {
+  line-height: 1.75;
+}
+
+.legend > div span {
+  display: inline-block;
+  transform: scaleY(1.12);
+  transform-origin: center;
+}
+
+.legend-arrows {
+  display: block;
+  font-family: "Noto Sans Symbols 2", "Segoe UI Symbol", "Arial Unicode MS", sans-serif;
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 2px;
+  -webkit-text-stroke: 0.6px currentColor;
+  text-shadow: 0 0 1px currentColor, 0 0 2px currentColor;
+  transform: scaleY(1.14);
+  transform-origin: center;
+}
+
+.legend-wasd {
+  display: block;
+  line-height: 1.2;
+  transform: scaleY(1.12);
+  transform-origin: center;
+}
+
+.map-selector {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.map-btn {
+  padding: 8px 6px;
+  border: 1px solid #6b707c;
+  border-radius: 6px;
+  background: #1e293b;
+  color: #e5e7eb;
+  font-family: "Press Start 2P", "Courier New", monospace;
+  font-size: 10px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.map-btn:hover {
+  border-color: #38bdf8;
+  background: #334155;
+  color: #fff;
+}
+
+.map-btn.active {
+  border-color: #f2c94c;
+  background: #334155;
+  color: #f2c94c;
 }
 
 #fps {
@@ -266,8 +381,10 @@ body {
   left: 12px;
   z-index: 30;
   color: #e5e7eb;
-  font-family: monospace;
+  font-family: "Press Start 2P", "Courier New", monospace;
   font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 0.4px;
   background: rgba(0, 0, 0, 0.6);
   padding: 4px 8px;
   border-radius: 4px;
@@ -287,8 +404,9 @@ body {
   gap: 16px;
 
   color: #fff;
-  font-family: sans-serif;
+  font-family: "Press Start 2P", "Courier New", monospace;
   text-align: center;
+  line-height: 1.5;
 
   width: 75%;
   min-height: 36%;
@@ -316,9 +434,11 @@ body {
   border-radius: 8px;
   background: #1e293b;
   color: #e5e7eb;
-  font-family: sans-serif;
+  font-family: "Press Start 2P", "Courier New", monospace;
   font-size: 15px;
   font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.4px;
   cursor: pointer;
 }
 
@@ -331,8 +451,10 @@ body {
 #pressR {
   margin: 0;
   color: #38bdf8;
-  font-family: sans-serif;
+  font-family: "Press Start 2P", "Courier New", monospace;
   font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: 0.4px;
   animation: pulse-opacity 0.8s alternate infinite;
   will-change: opacity;
 }
@@ -397,5 +519,27 @@ body {
   100% {
     opacity: 0;
     visibility: hidden;
+  }
+}
+
+/* Compositor-only title border glow (opacity only, zero main-thread repaint) */
+@keyframes title-glow-opacity {
+  from {
+    opacity: 0.15;
+  }
+
+  to {
+    opacity: 0.9;
+  }
+}
+
+@keyframes level-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.25;
   }
 }

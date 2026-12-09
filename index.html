@@ -5,8 +5,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="./static/Tileset1/bomb.svg" />
-  <link rel="stylesheet" href="./static/style.css?v=2" />
-  <script type="module" src="./src/main.js"></script>
+  <link rel="stylesheet" href="./static/style.css?v=3" />
+  <script type="module" src="./src/main.js?v=3"></script>
   <title>BomberMan</title>
 </head>
 
@@ -18,16 +18,15 @@
   <main class="app-layout">
     <!-- Left Sidebar: Title, HUD Stats & Controls Legend -->
     <aside class="sidebar">
-      <section id="title">
-        <h1>Bomberman</h1>
-      </section>
-
       <section class="legend" aria-label="Game controls">
         <h3>Controls</h3>
 
         <div class="legend-row">
           <span class="legend-action">Move</span>
-          <span class="legend-keys">↑ ↓ ← → / W A S D</span>
+          <span class="legend-keys">
+            <span class="legend-arrows">↑ ↓ ← →</span>
+            <span class="legend-wasd">W A S D</span>
+          </span>
         </div>
 
         <div class="legend-row">
@@ -39,10 +38,15 @@
           <span class="legend-action">Pause / Resume</span>
           <span class="legend-keys">Esc</span>
         </div>
+      </section>
 
-        <div class="legend-row">
-          <span class="legend-action">Restart</span>
-          <span class="legend-keys">R</span>
+      <section class="legend" aria-label="Map selector">
+        <h3>Maps</h3>
+        <div class="map-selector">
+          <button class="map-btn active" type="button" data-map="1">Map 1</button>
+          <button class="map-btn" type="button" data-map="2">Map 2</button>
+          <button class="map-btn" type="button" data-map="3">Map 3</button>
+          <button class="map-btn" type="button" data-map="random">Random</button>
         </div>
       </section>
 
@@ -58,13 +62,17 @@
           <span>Enemy: 50xp</span>
         </div>
         <div>
-          <span>Bomberman: -50xp</span>
+          <span>Life: -50xp</span>
         </div>
       </section>
     </aside>
 
     <!-- Gameboard -->
     <div class="board-container">
+       <section id="title">
+        <h1>Bomberman</h1>
+      </section>
+      
       <div id="headLevel" class="headLevel">Level</div>
 
       <div id="stats">

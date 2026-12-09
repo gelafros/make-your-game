@@ -46,12 +46,14 @@ export function createPlayerElement(container) {
 }
 
 // Moves the player's DOM element to its current (x, y) pixel coordinates
-// using CSS transform so the browser skips layout and paint.
+// using GPU-composited translate3d snapped to whole pixels to avoid sub-pixel re-rasterization.
 export function renderPlayer(player) {
-    if (player.x !== player.renderedX || player.y !== player.renderedY) {
-        player.el.style.transform = `translate(${player.x}px, ${player.y}px)`;
-        player.renderedX = player.x;
-        player.renderedY = player.y;
+    const rx = Math.round(player.x);
+    const ry = Math.round(player.y);
+    if (rx !== player.renderedX || ry !== player.renderedY) {
+        player.el.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+        player.renderedX = rx;
+        player.renderedY = ry;
     }
 
     const isShielded = player.alive && player.shieldFromDeath > 0;
@@ -73,10 +75,12 @@ export function createEnemyElement(container) {
 export function renderEnemies(enemies) {
     for (const enemy of enemies) {
         if (enemy.alive) {
-            if (enemy.x !== enemy.renderedX || enemy.y !== enemy.renderedY) {
-                enemy.el.style.transform = `translate(${enemy.x}px, ${enemy.y}px)`;
-                enemy.renderedX = enemy.x;
-                enemy.renderedY = enemy.y;
+            const rx = Math.round(enemy.x);
+            const ry = Math.round(enemy.y);
+            if (rx !== enemy.renderedX || ry !== enemy.renderedY) {
+                enemy.el.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+                enemy.renderedX = rx;
+                enemy.renderedY = ry;
             }
             if (enemy.dx !== enemy.renderedDx || enemy.dy !== enemy.renderedDy) {
                 enemy.el.classList.toggle("moveRight", enemy.dx === 1);

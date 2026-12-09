@@ -12,7 +12,13 @@ import {
     ENEMY_LIFE_COST,
 } from "../src/config.js";
 import { loadLevel } from "../src/load_level.js";
-import { isMapConnected, levelCreator } from "../levels/levels.js";
+import {
+    createTileMap,
+    MAP_PRESETS,
+    isMapConnected,
+    levelCreator,
+    getTileMapForLevel,
+} from "../levels/levels.js";
 import { isSolidAtPixel, collidesWithMap } from "../src/collision.js";
 import { placeBomb, updateBombsAndExplosions } from "../src/bomb.js";
 import { createEnemies, updateEnemies } from "../src/enemy.js";
@@ -36,13 +42,67 @@ function createMockTiles(rows, cols) {
     );
 }
 
-test("loadLevel parses string rows into a mutable 2D character grid", () => {
+test("loadLevel parses string rows and TileMap objects into mutable 2D grids", () => {
     const raw = ["///", "/$/", "///"];
     const grid = loadLevel(raw);
     assert.equal(grid.length, 3);
     assert.deepEqual(grid[1], ["/", "$", "/"]);
     grid[1][1] = ".";
     assert.equal(raw[1], "/$/", "Original level strings must remain immutable");
+
+    const tileMap = createTileMap("Test", "theme-classic", raw);
+    assert.equal(tileMap.columns, 3);
+    assert.equal(tileMap.rows, 3);
+    assert.equal(tileMap.size, 9);
+    assert.equal(tileMap.getTile(1, 1), "$");
+    assert.equal(tileMap.getTile(-1, 0), "/", "Out-of-bounds getTile must return wall");
+    assert.equal(tileMap.getTile(99, 99), "/", "Out-of-bounds getTile must return wall");
+
+    const mapGrid = loadLevel(tileMap);
+    assert.deepEqual(mapGrid[1], ["/", "$", "/"]);
+    mapGrid[1][1] = ".";
+    assert.equal(tileMap.getTile(1, 1), "$", "Mutating loaded grid must not mutate TileMap");
+});
+
+test("MAP_PRESETS provide 3 distinct, BFS-connected 15x13 themed maps", () => {
+    assert.equal(MAP_PRESETS.length, 3);
+    const themes = new Set();
+    const layouts = new Set();
+
+    for (const preset of MAP_PRESETS) {
+        const tileMap = createTileMap(preset.name, preset.theme, preset.layout);
+        const grid = loadLevel(tileMap);
+
+        assert.equal(tileMap.columns, GRID_WIDTH);
+        assert.equal(tileMap.rows, GRID_HEIGHT);
+        assert.equal(tileMap.size, GRID_WIDTH * GRID_HEIGHT);
+        assert.equal(grid[1][1], "$");
+        assert.equal(isMapConnected(grid), true);
+
+        const flat = tileMap.tiles.join("");
+        assert.equal([...flat].filter((c) => c === "#").length, 1);
+        assert.equal([...flat].filter((c) => c === "@").length >= 3, true);
+
+        themes.add(preset.theme);
+        layouts.add(flat);
+    }
+
+    assert.equal(themes.size, 3, "Each preset map must have a distinct theme");
+    assert.equal(layouts.size, 3, "Each preset map must have a distinct layout");
+});
+
+test("getTileMapForLevel returns preset maps for levels 1-3 and procedural maps for level 4+ or random", () => {
+    assert.equal(getTileMapForLevel(1).name, "Classic Arena");
+    assert.equal(getTileMapForLevel(2).name, "Brick Fortress");
+    assert.equal(getTileMapForLevel(3).name, "Steel Bunker");
+
+    const level4 = getTileMapForLevel(4, 5);
+    assert.equal(level4.name, "Procedural Maze");
+    assert.equal(isMapConnected(level4.toGrid()), true);
+
+    const forcedRandom = getTileMapForLevel(1, 4, true);
+    assert.equal(forcedRandom.name, "Procedural Maze");
+    assert.equal(isMapConnected(forcedRandom.toGrid()), true);
 });
 
 test("isMapConnected validates connected and disconnected maps via BFS", () => {
@@ -63,25 +123,28 @@ test("isMapConnected validates connected and disconnected maps via BFS", () => {
     assert.equal(isMapConnected(disconnected), false);
 });
 
-test("levelCreator generates valid, BFS-connected 15x13 levels with required entities", () => {
+test("levelCreator generates valid, BFS-connected 15x13 TileMaps with required entities", () => {
     for (let i = 0; i < 10; i++) {
         const enemyCount = 4;
-        const level = levelCreator(enemyCount);
+        const tileMap = levelCreator(enemyCount);
+        const level = tileMap.toGrid();
 
+        assert.equal(tileMap.rows, GRID_HEIGHT);
+        assert.equal(tileMap.columns, GRID_WIDTH);
+        assert.equal(tileMap.size, GRID_WIDTH * GRID_HEIGHT);
         assert.equal(level.length, GRID_HEIGHT);
         for (const row of level) {
             assert.equal(row.length, GRID_WIDTH);
         }
 
         // Player spawn at (1, 1) with safe L-shaped starting clearance
-        assert.equal(level[1][1], "$");
-        assert.equal(level[1][2], ".");
-        assert.equal(level[2][1], ".");
+        assert.equal(tileMap.getTile(1, 1), "$");
+        assert.equal(tileMap.getTile(2, 1), ".");
+        assert.equal(tileMap.getTile(1, 2), ".");
 
         // Exactly 1 hidden exit ("#") and expected number of enemies ("@")
-        const flat = level.join("");
-        const exitCount = [...flat].filter((c) => c === "#").length;
-        const spawnedEnemies = [...flat].filter((c) => c === "@").length;
+        const exitCount = tileMap.tiles.filter((c) => c === "#").length;
+        const spawnedEnemies = tileMap.tiles.filter((c) => c === "@").length;
         assert.equal(exitCount, 1);
         assert.equal(spawnedEnemies, enemyCount);
         assert.equal(isMapConnected(level), true);

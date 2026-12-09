@@ -30,8 +30,9 @@ In **Bomberman**, the player navigates a procedurally generated `15 × 13` grid 
 
 ## Key Features
 
-- **Zero Dependencies & Zero Canvas:** Built strictly with native DOM elements (`<div>` grid + SVG sprites) and modular ES6 JavaScript.
-- **Procedural BFS-Validated Maps:** Every level is generated dynamically and verified via a Breadth-First Search (`isMapConnected`) to guarantee full map connectivity and reachability.
+- **Zero Dependencies & Zero Canvas:** Built strictly with native DOM elements (`<div>` grid + single combined SVG sprite sheet) and modular ES6 JavaScript.
+- **Single Combined Tileset Sprite Sheet:** All 11 game tiles and entity sprites (3 themed walls, barrel, exit, bomb, player, and 4 enemy directions) are grouped into a single [`static/tileset.svg`](static/tileset.svg) image and sliced via CSS `background-position` in 1 HTTP request.
+- **3 Distinct Maps + Procedural Engine:** Includes a structured `TileMap` engine (`columns`, `rows`, `size`, `tiles`, `getTile(col, row)`) with 3 distinct themed maps (**Map 1: Classic Arena**, **Map 2: Brick Fortress**, **Map 3: Steel Bunker**) plus BFS-validated procedural maps (`isMapConnected`) for Level 4+ and **Random** mode.
 - **Progressive Difficulty Scaling:** Advancing through levels increases enemy count (`+1` every level, starting at `3` up to `10`), enemy movement speed (`+10 px/s` per level), and reduces the level countdown timer by `30s` per level (down to a `01:00` minimum).
 - **Recursive Bomb Chain Reactions:** Up to `3` active bombs can be placed at once; any bomb caught in another bomb's cross-shaped blast detonates immediately.
 - **Autonomous Enemy AI:** Enemies patrol corridors, treat walls, barrels, and active bombs as solid obstacles, and dynamically select non-reversing open paths at intersections.
@@ -59,8 +60,9 @@ In **Bomberman**, the player navigates a procedurally generated `15 × 13` grid 
 | :--- | :--- |
 | **Move Player** | `↑` `↓` `←` `→` (Arrow Keys) or `W` `A` `S` `D` |
 | **Place Bomb** | `Space` |
-| **Pause / Continue** | `Escape` |
-| **Restart Game** | `R` *(available while Paused or on Game Over)* |
+| **Switch Map** | `1` `2` `3` (Maps 1–3), `4` (Random), or sidebar **Maps** buttons |
+| **Pause / Continue** | `Escape` (or **Continue** button) |
+| **Restart Game** | `R` *(available while Paused or on Game Over, or **Restart** button)* |
 
 ---
 
@@ -89,7 +91,7 @@ Open **[http://localhost:8080](http://localhost:8080)** in your browser.
 
 ## Running Tests
 
-Unit tests use the built-in **Node.js Test Runner** (`node:test`) to verify BFS map connectivity, procedural level generation invariants, 4-corner AABB collision detection (including bomb walk-off grace), and recursive bomb chain reactions:
+Unit tests use the built-in **Node.js Test Runner** (`node:test`) to verify `TileMap` modeling, all 3 themed preset maps, BFS map connectivity, procedural level generation invariants, 4-corner AABB collision detection (including bomb walk-off grace), recursive bomb chain reactions, and enemy AI elimination:
 
 ```bash
 npm test
@@ -113,7 +115,7 @@ make-your-game/
 ├── LICENSE             # MIT License
 ├── README.md           # Project documentation
 ├── levels/
-│   └── levels.js       # Procedural level generator with BFS connectivity verification
+│   └── levels.js       # Structured TileMap engine, 3 distinct themed maps, and BFS procedural generator
 ├── src/
 │   ├── main.js         # Minimal entry point: initializes state and boots the 60 FPS loop
 │   ├── game.js         # Core orchestrator: createGameState(), updateGame(), renderGame()
@@ -129,10 +131,11 @@ make-your-game/
 │   ├── reset.js        # Clean DOM/state teardown and rebuild for restarts and level progression
 │   └── load_level.js   # Parses level row strings into a mutable 2D character grid
 ├── static/
-│   ├── style.css       # Grid layout, HUD styling, and compositor-only keyframe animations
-│   └── Tileset1/       # Crisp vector (SVG) sprites for player, enemies, tiles, bombs, and exit
+│   ├── style.css       # Grid layout, map themes, sprite slicing, and compositor-only animations
+│   ├── tileset.svg     # Single combined 11-tile SVG sprite sheet (1 HTTP request)
+│   └── Tileset1/       # Source vector sprites (favicon)
 └── tests/
-    └── engine.test.js  # Automated unit test suite for BFS, level gen, collisions, and bombs
+    └── engine.test.js  # Automated unit test suite for TileMap, BFS, collisions, bombs, and enemy AI
 ```
 
 ---
@@ -146,8 +149,9 @@ To guarantee smooth 60 FPS rendering in the DOM without `<canvas>`, the engine a
    - When paused, `requestAnimationFrame` continues ticking at 60 FPS while `updateGame()` exits early, ensuring zero frame drops on pause or resume.
 
 2. **Compositor-Only Motion (`transform` & `opacity`):**
-   - Moving entities (`.player` and `.enemy`) are positioned at `top: 0; left: 0` and translated exclusively via `transform: translate(x, y)`.
-   - Visual feedback animations (player invincibility flicker, enemy death flash, and modal prompt pulse) animate only `opacity`, bypassing main-thread **Layout** and **Paint** stages.
+   - Moving entities (`.player` and `.enemy`) are positioned at `top: 0; left: 0` and translated exclusively via whole-pixel `transform: translate3d(x, y, 0)` to avoid sub-pixel re-rasterization.
+   - Visual feedback animations (title glow, player invincibility flicker, enemy death flash, and modal prompt pulse) animate only `opacity`, bypassing main-thread **Layout** and **Paint** stages.
+   - HUD level-change flashes restart via `requestAnimationFrame` without forcing synchronous layout reflow.
 
 3. **Disciplined Layer Promotion ("Minimal but Not Zero"):**
    - Only dynamic entities (`.player`, `.enemy`, and the pulsing overlay prompt `#pressR`) are promoted to dedicated GPU compositor layers via `will-change`.

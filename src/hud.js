@@ -17,9 +17,15 @@ const restartBtn = document.querySelector("#restart-btn");
 const pressR = document.querySelector("#pressR");
 const headLevel = document.querySelector("#headLevel");
 
+if (headLevel) {
+  headLevel.addEventListener("animationend", () => {
+    headLevel.classList.remove("level-flash");
+  });
+}
+
 // Cached HUD values to avoid redundant DOM writes when values haven't changed.
 const hudCache = {
-  level: null,
+  levelLabel: null,
   lives: null,
   score: null,
   time: null,
@@ -91,11 +97,44 @@ export function hideOverlay() {
   pressR.classList.add("hidden");
 }
 
+// Wires up click handlers for the sidebar map selector buttons.
+export function initMapSelector(onSelectMap) {
+  const container = document.querySelector(".map-selector");
+  if (!container) return;
+
+  container.addEventListener("click", (e) => {
+    const btn = e.target.closest(".map-btn");
+    if (!btn) return;
+    btn.blur();
+    const raw = btn.dataset.map;
+    onSelectMap(raw === "random" ? "random" : Number(raw));
+  });
+}
+
+// Highlights the currently active map button in the sidebar.
+export function updateActiveMapButton(activeKey) {
+  for (const btn of document.querySelectorAll(".map-btn")) {
+    btn.classList.toggle("active", btn.dataset.map === activeKey);
+  }
+}
+
 // Updates scoreboard metrics only when values change.
 export function renderHUD(state) {
-  if (hudCache.level !== state.level) {
-    hudCache.level = state.level;
-    headLevel.textContent = `Level ${state.level}`;
+  const levelLabel = state.mapName
+    ? `Level ${state.level} - ${state.mapName}`
+    : `Level ${state.level}`;
+
+  if (hudCache.levelLabel !== levelLabel) {
+    hudCache.levelLabel = levelLabel;
+    headLevel.textContent = levelLabel;
+
+    if (headLevel) {
+      // Restart the short blink on the next frame without forcing synchronous layout.
+      headLevel.classList.remove("level-flash");
+      requestAnimationFrame(() => {
+        headLevel.classList.add("level-flash");
+      });
+    }
   }
 
   if (hudCache.lives !== state.player.lives) {

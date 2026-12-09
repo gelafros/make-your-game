@@ -17,6 +17,10 @@ const GAME_KEYS = new Set([
     "Space",
     "Escape",
     "KeyR",
+    "Digit1",
+    "Digit2",
+    "Digit3",
+    "Digit4",
 ]);
 
 // Record key presses and block default browser scrolling for game controls.
