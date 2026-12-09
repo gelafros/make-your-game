@@ -1,11 +1,14 @@
 # Bomberman — Make Your Game
 
 [![CI](https://github.com/gelafros/make-your-game/actions/workflows/ci.yml/badge.svg)](https://github.com/gelafros/make-your-game/actions/workflows/ci.yml)
+[![Play Live](https://img.shields.io/badge/Demo-Play_Live-22c55e?style=flat&logo=githubpages&logoColor=white)](https://gelafros.github.io/make-your-game/)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES6_Modules-F7DF1E?style=flat&logo=javascript&logoColor=black)
 ![DOM Engine](https://img.shields.io/badge/Rendering-60_FPS_DOM-38bdf8?style=flat)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
 A high-performance, single-player **Bomberman** arcade game built from scratch using **Vanilla JavaScript (ES6 Modules), HTML5, CSS3, and the DOM API**. Engineered without external frameworks or `<canvas>`, the engine leverages GPU-accelerated CSS compositor layers and dirty-checked DOM mutations to deliver a locked **60 FPS** experience.
+
+**[Play the live demo in your browser →](https://gelafros.github.io/make-your-game/)**
 
 ---
 
